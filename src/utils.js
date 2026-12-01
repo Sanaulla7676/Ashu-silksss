@@ -74,7 +74,7 @@ export const mediaUrl = product => mediaUrls(product)[0] || '';
 // The product backdrop treatment remains reversible and is skipped for studio/import photos.
 const ALREADY_ON_CREAM = /\/ashu-silks\/products\/(import-\d{4}-\d{2}-\d{2}|studio-)/;
 
-export const productImage = (url, requestedWidth = 900) => {
+export const productImage = (url, requestedWidth = 900, { plain = false } = {}) => {
   if (!url || typeof url !== 'string') return url;
   if (!/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(url)) return url;
 
@@ -96,7 +96,7 @@ export const productImage = (url, requestedWidth = 900) => {
   const isProductPhoto = /\/ashu-silks\/products\//.test(parsed.pathname);
   const alreadyHasBackgroundTreatment = transformations.some(part => part.includes('e_background_removal'))
     || parts.slice(uploadIndex + 1, versionIndex).includes('e_background_removal');
-  if (isProductPhoto && !ALREADY_ON_CREAM.test(parsed.pathname) && !alreadyHasBackgroundTreatment) {
+  if (!plain && isProductPhoto && !ALREADY_ON_CREAM.test(parsed.pathname) && !alreadyHasBackgroundTreatment) {
     transformations = [...transformations, 'e_background_removal', 'b_rgb:f9e6cb'];
   }
 
@@ -106,6 +106,29 @@ export const productImage = (url, requestedWidth = 900) => {
     ...assetPath.split('/'),
   ].join('/');
   return parsed.toString();
+};
+
+// Fixed width steps for responsive images. Kept deliberately small (and
+// aligned with widths the store already requested) so Cloudinary's CDN cache
+// stays warm and each photo is only derived a handful of times.
+export const IMAGE_WIDTHS = [480, 720, 1200, 1600];
+
+// Builds a srcset so phones download a small file and large screens a sharp
+// one. Returns undefined for non-Cloudinary or already-transformed URLs.
+export const productImageSrcSet = (url, maxWidth = 1600) => {
+  if (!url || typeof url !== 'string') return undefined;
+  const smallest = productImage(url, IMAGE_WIDTHS[0]);
+  if (smallest === url || smallest === productImage(url, IMAGE_WIDTHS[IMAGE_WIDTHS.length - 1])) return undefined;
+  const cap = Math.max(IMAGE_WIDTHS[0], Number(maxWidth) || 1600);
+  const widths = IMAGE_WIDTHS.filter(w => w <= cap);
+  return widths.map(w => `${productImage(url, w)} ${w}w`).join(', ');
+};
+
+// Cache-busting retry URL, used only after a failed load (e.g. Cloudinary
+// still processing a new transformation) so the browser asks again.
+export const retryImageUrl = (url, attempt) => {
+  if (!url || !attempt) return url;
+  return url + (url.includes('?') ? '&' : '?') + 'r=' + attempt;
 };
 
 export const discountPercent = (price, mrp) => {

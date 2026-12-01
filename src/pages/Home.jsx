@@ -266,7 +266,7 @@ export default function Home() {
         <div className="absolute inset-0">
           <motion.div className="h-full w-full" style={{ scale: heroScale }}>
             <div className="as-kenburns h-full w-full">
-              <ProductMedia url={hero.url} imageIndex={hero.imageIndex ?? 0} priority imageWidth={1600} poster="/products/maroon-bandhani-zari-01.jpg" />
+              <ProductMedia url={hero.url} imageIndex={hero.imageIndex ?? 0} priority imageWidth={1600} sizes="100vw" poster="/products/maroon-bandhani-zari-01.jpg" />
             </div>
           </motion.div>
           <div
@@ -382,7 +382,7 @@ export default function Home() {
                     <Link to={`/products/${encodeURIComponent(cat)}`} className="group block text-center">
                       <div className="as-ring mx-auto aspect-square w-[88px] overflow-hidden rounded-full shadow-[0_9px_30px_rgba(49,35,22,.09)] transition-all duration-[450ms] group-hover:-translate-y-[6px] group-hover:shadow-[0_18px_38px_rgba(49,35,22,.22)] sm:w-[105px] lg:w-[126px]">
                         <div className="h-full w-full transition-transform duration-[700ms] ease-out group-hover:scale-110">
-                          <ProductMedia url={categoryImages?.[cat] || mediaUrl(byCategory[cat]?.[0] || {})} imageIndex={byCategory[cat]?.[0]?.imageIndexes?.[0] ?? byCategory[cat]?.[0]?.imageIndex ?? categoryFallbackImageIndexes[cat] ?? 0} />
+                          <ProductMedia url={categoryImages?.[cat] || mediaUrl(byCategory[cat]?.[0] || {})} imageIndex={byCategory[cat]?.[0]?.imageIndexes?.[0] ?? byCategory[cat]?.[0]?.imageIndex ?? categoryFallbackImageIndexes[cat] ?? 0} imageWidth={480} sizes="(min-width: 1024px) 126px, (min-width: 640px) 105px, 88px" />
                         </div>
                       </div>
                       <h3 className="mb-1 mt-3.5 text-[11px] font-medium text-ink transition-colors group-hover:text-gold sm:text-[13px]">
@@ -406,7 +406,7 @@ export default function Home() {
             >
               <motion.div variants={unmask} className="min-h-[280px] overflow-hidden sm:min-h-[360px] md:min-h-[420px]">
                 <motion.div className="h-[114%] w-full" style={{ y: featureY }}>
-                  <ProductMedia url={artFor(1)} imageIndex={allProducts[1]?.imageIndex ?? allProducts[1]?.imageIndexes?.[0] ?? 6} />
+                  <ProductMedia url={artFor(1)} imageIndex={allProducts[1]?.imageIndex ?? allProducts[1]?.imageIndexes?.[0] ?? 6} imageWidth={1200} sizes="(min-width: 768px) 60vw, 100vw" />
                 </motion.div>
               </motion.div>
               <motion.div
@@ -509,8 +509,8 @@ export default function Home() {
                 <motion.div key={p.name} variants={reveal} className="group overflow-hidden rounded-[12px] border border-ink/[0.08] bg-paper shadow-[0_12px_32px_-22px_rgba(20,15,11,.4)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_44px_-24px_rgba(20,15,11,.55)]">
                   <Link to="/products" className="block">
                     <div className="relative aspect-[3/4] overflow-hidden bg-[#f6f0e6]">
-                      <img src={p.images[0]} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.03] group-hover:opacity-0" loading="lazy" />
-                      <img src={p.images[1]} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 group-hover:scale-[1.03] group-hover:opacity-100" loading="lazy" />
+                      <img src={p.images[0]} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.03] group-hover:opacity-0" loading="lazy" decoding="async" />
+                      <img src={p.images[1]} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 group-hover:scale-[1.03] group-hover:opacity-100" loading="lazy" decoding="async" fetchPriority="low" />
                       <span className="absolute left-3 top-3 rounded-full bg-wine px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-white">New</span>
                       <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-ink backdrop-blur-sm">Studio Photo</span>
                     </div>
@@ -645,7 +645,7 @@ export default function Home() {
           <motion.div variants={stagger} {...inView} className="grid md:grid-cols-2">
             <motion.div variants={unmask} className="min-h-[280px] overflow-hidden sm:min-h-[360px] md:min-h-[520px]">
               <motion.div className="h-[116%] w-full" style={{ y: artisanY }}>
-                <ProductMedia url={artFor(2)} imageIndex={allProducts[2]?.imageIndex ?? allProducts[2]?.imageIndexes?.[0] ?? 42} />
+                <ProductMedia url={artFor(2)} imageIndex={allProducts[2]?.imageIndex ?? allProducts[2]?.imageIndexes?.[0] ?? 42} imageWidth={1200} sizes="(min-width: 768px) 50vw, 100vw" />
               </motion.div>
             </motion.div>
             <motion.div
@@ -699,7 +699,7 @@ export default function Home() {
                     className="as-lift group relative block aspect-[1.05] overflow-hidden rounded-[12px]"
                   >
                     <div className="h-full w-full transition-transform duration-[700ms] ease-out group-hover:scale-[1.08]">
-                      <ProductMedia url={artFor(i + 3)} imageIndex={allProducts[(i + 3) % Math.max(allProducts.length, 1)]?.imageIndex ?? allProducts[(i + 3) % Math.max(allProducts.length, 1)]?.imageIndexes?.[0] ?? [0, 24, 48, 72][i] ?? 0} />
+                      <ProductMedia url={artFor(i + 3)} imageIndex={allProducts[(i + 3) % Math.max(allProducts.length, 1)]?.imageIndex ?? allProducts[(i + 3) % Math.max(allProducts.length, 1)]?.imageIndexes?.[0] ?? [0, 24, 48, 72][i] ?? 0} sizes="(min-width: 768px) 25vw, 50vw" />
                     </div>
                     <span className="absolute inset-0 bg-gradient-to-t from-black/[0.65] to-transparent to-[60%] transition-opacity duration-300 group-hover:from-black/[0.78]" />
                     <div className="absolute bottom-5 left-5 z-[2] text-white transition-transform duration-[450ms] ease-out group-hover:-translate-y-1">

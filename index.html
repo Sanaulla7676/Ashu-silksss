@@ -10,8 +10,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Load only the public storefront's two default font families. The theme editor loads its full font library on demand. -->
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin />
-    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <!-- Images load without CORS, so these preconnects must NOT use crossorigin or the warmed connection is never reused. -->
+    <link rel="preconnect" href="https://res.cloudinary.com" />
+    <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <link rel="dns-prefetch" href="https://d2ol7oe51mr4n9.cloudfront.net" />
     <link rel="preload" as="image" href="/products/maroon-bandhani-zari-01.jpg" fetchpriority="high" />
   </head>
   <body>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { productImage } from '../utils';
+import { productImage, productImageSrcSet } from '../utils';
 
 const PRODUCT_ATLAS = 'https://d2ol7oe51mr4n9.cloudfront.net/user_35mtirXTBJzeOp1GtU8b1ixSM0D/7ce5817a-03bc-47d3-89ae-89b99bca58b9.webp';
 const ATLAS_COLUMNS = 12;
@@ -36,9 +36,21 @@ function atlasStyle(imageIndex) {
   };
 }
 
-export default function ProductMedia({ url, className = '', productName = '', colour = '', imageIndex, priority = false, imageWidth, poster }) {
+const DEFAULT_SIZES = '(min-width: 1024px) 40vw, 60vw';
+
+export default function ProductMedia({ url, className = '', productName = '', colour = '', imageIndex, priority = false, eager = false, imageWidth, poster, sizes }) {
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [url]);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { setFailed(false); setAttempt(0); }, [url]);
+
+  // The cream-background treatment is heavy for Cloudinary and can fail or
+  // time out on large sizes. Step down instead of showing placeholder art:
+  // 1) same treatment at a smaller size, 2) the plain optimised photo.
+  const isCloudinary = /res\.cloudinary\.com/i.test(url || '');
+  const handleImageError = () => {
+    if (isCloudinary && attempt < 2) setAttempt(attempt + 1);
+    else setFailed(true);
+  };
 
   if (!url || failed) {
     if (isValidImageIndex(imageIndex)) {
@@ -99,15 +111,22 @@ export default function ProductMedia({ url, className = '', productName = '', co
       />
     );
   }
+  const maxWidth = imageWidth || (priority ? 1400 : 720);
+  const src = attempt === 0 ? productImage(url, maxWidth)
+    : attempt === 1 ? productImage(url, Math.min(maxWidth, 720))
+    : productImage(url, Math.min(maxWidth, 1200), { plain: true });
+  const srcSet = attempt === 0 ? productImageSrcSet(url, Math.max(maxWidth, 720)) : undefined;
   return (
     <img
       className={base}
-      src={productImage(url, imageWidth || (priority ? 1400 : 720))}
+      src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? (sizes || DEFAULT_SIZES) : undefined}
       alt={productName || ''}
-      loading={priority ? 'eager' : 'lazy'}
+      loading={priority || eager ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={handleImageError}
     />
   );
 }
