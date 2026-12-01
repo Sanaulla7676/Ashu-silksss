@@ -266,7 +266,7 @@ export default function Home() {
         <div className="absolute inset-0">
           <motion.div className="h-full w-full" style={{ scale: heroScale }}>
             <div className="as-kenburns h-full w-full">
-              <ProductMedia url={hero.url} imageIndex={hero.imageIndex ?? 0} priority imageWidth={1600} sizes="100vw" poster="/products/maroon-bandhani-zari-01.jpg" />
+              {hero.url && <ProductMedia url={hero.url} priority noFallback imageWidth={1600} sizes="100vw" />}
             </div>
           </motion.div>
           <div
