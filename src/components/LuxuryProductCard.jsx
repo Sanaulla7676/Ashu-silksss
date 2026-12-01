@@ -7,7 +7,7 @@ import ProductMedia from './ProductMedia';
 import { useCart } from '../hooks/useCart';
 import { useWishlist } from '../hooks/useWishlist';
 import { useImagePalette } from '../hooks/useImagePalette';
-import { money, mediaUrl, mediaUrls, discountPercent, productImage } from '../utils';
+import { money, mediaUrl, mediaUrls, discountPercent, productImage, productImageSrcSet } from '../utils';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -35,6 +35,8 @@ function subtitleFor(product) {
   return 'Pure silk · Handwoven';
 }
 
+const CARD_SIZES = '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw';
+
 /** Fades a photo in once it has actually decoded, so nothing pops. */
 function FadeImage({ url, className = '', product, imageIndex }) {
   const [loaded, setLoaded] = useState(false);
@@ -43,11 +45,16 @@ function FadeImage({ url, className = '', product, imageIndex }) {
 
   useEffect(() => { setLoaded(false); setFailed(false); }, [url]);
 
-  if (!url || isVideo || failed) return <ProductMedia url={failed ? '' : url} className={className} productName={product?.name} colour={product?.colour} imageIndex={imageIndex ?? product?.imageIndexes?.[0] ?? product?.imageIndex} />;
+  // On failure hand the same URL to ProductMedia, which retries before
+  // falling back to the placeholder art.
+  if (!url || isVideo || failed) return <ProductMedia url={url} className={className} productName={product?.name} colour={product?.colour} imageIndex={imageIndex ?? product?.imageIndexes?.[0] ?? product?.imageIndex} sizes={CARD_SIZES} />;
 
+  const srcSet = productImageSrcSet(url, 720);
   return (
     <img
       src={productImage(url, 720)}
+      srcSet={srcSet}
+      sizes={srcSet ? CARD_SIZES : undefined}
       alt=""
       loading="lazy"
       decoding="async"

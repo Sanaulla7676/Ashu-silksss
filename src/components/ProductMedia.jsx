@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { productImage } from '../utils';
+import { productImage, productImageSrcSet, retryImageUrl } from '../utils';
 
 const PRODUCT_ATLAS = 'https://d2ol7oe51mr4n9.cloudfront.net/user_35mtirXTBJzeOp1GtU8b1ixSM0D/7ce5817a-03bc-47d3-89ae-89b99bca58b9.webp';
 const ATLAS_COLUMNS = 12;
@@ -36,9 +36,22 @@ function atlasStyle(imageIndex) {
   };
 }
 
-export default function ProductMedia({ url, className = '', productName = '', colour = '', imageIndex, priority = false, imageWidth, poster }) {
+const DEFAULT_SIZES = '(min-width: 1024px) 40vw, 60vw';
+const RETRY_DELAYS = [1500, 4000];
+
+export default function ProductMedia({ url, className = '', productName = '', colour = '', imageIndex, priority = false, eager = false, imageWidth, poster, sizes }) {
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [url]);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { setFailed(false); setAttempt(0); }, [url]);
+
+  // A brand-new Cloudinary transformation can briefly return an error while it
+  // is generated. Retry a couple of times before showing the fallback art.
+  const handleImageError = () => {
+    const retryable = /res\.cloudinary\.com/i.test(url || '') && attempt < RETRY_DELAYS.length;
+    if (!retryable) { setFailed(true); return; }
+    const next = attempt + 1;
+    setTimeout(() => setAttempt(current => (current === attempt ? next : current)), RETRY_DELAYS[attempt]);
+  };
 
   if (!url || failed) {
     if (isValidImageIndex(imageIndex)) {
@@ -99,15 +112,21 @@ export default function ProductMedia({ url, className = '', productName = '', co
       />
     );
   }
+  const maxWidth = imageWidth || (priority ? 1400 : 720);
+  const src = productImage(url, maxWidth);
+  // After a failed attempt, retry the single fallback URL without srcset.
+  const srcSet = attempt === 0 ? productImageSrcSet(url, Math.max(maxWidth, 720)) : undefined;
   return (
     <img
       className={base}
-      src={productImage(url, imageWidth || (priority ? 1400 : 720))}
+      src={retryImageUrl(src, attempt)}
+      srcSet={srcSet}
+      sizes={srcSet ? (sizes || DEFAULT_SIZES) : undefined}
       alt={productName || ''}
-      loading={priority ? 'eager' : 'lazy'}
+      loading={priority || eager ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={handleImageError}
     />
   );
 }

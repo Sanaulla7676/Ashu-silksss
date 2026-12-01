@@ -62,3 +62,24 @@ test('product photo policy is minimum one and maximum nine', () => {
   assert.equal(productPhotoCount({ media: Array.from({ length: 9 }, (_, i) => 'https://cdn.example/' + i + '.jpg') }), 9);
   assert.equal(productPhotoCount({ media: Array.from({ length: 10 }, (_, i) => 'https://cdn.example/' + i + '.jpg') }), 10);
 });
+
+test('builds a responsive srcset for Cloudinary photos, capped at the requested width', async () => {
+  const { productImageSrcSet } = await import('../src/utils.js');
+  const srcset = productImageSrcSet('https://res.cloudinary.com/demo/image/upload/v1700000000/ashu-silks/products/saree.jpg', 720);
+  assert.match(srcset, /w_480\/.* 480w/);
+  assert.match(srcset, /w_720\/.* 720w$/);
+  assert.doesNotMatch(srcset, /1200w/);
+});
+
+test('skips srcset for non-Cloudinary or already-transformed photos', async () => {
+  const { productImageSrcSet } = await import('../src/utils.js');
+  assert.equal(productImageSrcSet('https://cdn.example/saree.webp'), undefined);
+  assert.equal(productImageSrcSet('https://res.cloudinary.com/demo/image/upload/c_fill,w_500/v1700000000/a.jpg'), undefined);
+});
+
+test('retry URL adds a cache-busting parameter only on retries', async () => {
+  const { retryImageUrl } = await import('../src/utils.js');
+  assert.equal(retryImageUrl('https://x/a.jpg', 0), 'https://x/a.jpg');
+  assert.equal(retryImageUrl('https://x/a.jpg', 1), 'https://x/a.jpg?r=1');
+  assert.equal(retryImageUrl('https://x/a.jpg?v=2', 2), 'https://x/a.jpg?v=2&r=2');
+});
