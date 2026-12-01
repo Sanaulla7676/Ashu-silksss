@@ -74,7 +74,7 @@ export const mediaUrl = product => mediaUrls(product)[0] || '';
 // The product backdrop treatment remains reversible and is skipped for studio/import photos.
 const ALREADY_ON_CREAM = /\/ashu-silks\/products\/(import-\d{4}-\d{2}-\d{2}|studio-)/;
 
-export const productImage = (url, requestedWidth = 900) => {
+export const productImage = (url, requestedWidth = 900, { plain = false } = {}) => {
   if (!url || typeof url !== 'string') return url;
   if (!/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(url)) return url;
 
@@ -96,7 +96,7 @@ export const productImage = (url, requestedWidth = 900) => {
   const isProductPhoto = /\/ashu-silks\/products\//.test(parsed.pathname);
   const alreadyHasBackgroundTreatment = transformations.some(part => part.includes('e_background_removal'))
     || parts.slice(uploadIndex + 1, versionIndex).includes('e_background_removal');
-  if (isProductPhoto && !ALREADY_ON_CREAM.test(parsed.pathname) && !alreadyHasBackgroundTreatment) {
+  if (!plain && isProductPhoto && !ALREADY_ON_CREAM.test(parsed.pathname) && !alreadyHasBackgroundTreatment) {
     transformations = [...transformations, 'e_background_removal', 'b_rgb:f9e6cb'];
   }
 

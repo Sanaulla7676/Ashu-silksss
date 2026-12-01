@@ -83,3 +83,10 @@ test('retry URL adds a cache-busting parameter only on retries', async () => {
   assert.equal(retryImageUrl('https://x/a.jpg', 1), 'https://x/a.jpg?r=1');
   assert.equal(retryImageUrl('https://x/a.jpg?v=2', 2), 'https://x/a.jpg?v=2&r=2');
 });
+
+test('plain fallback skips the background-removal treatment', async () => {
+  const { productImage } = await import('../src/utils.js');
+  const u = 'https://res.cloudinary.com/demo/image/upload/v1700000000/ashu-silks/products/saree.jpg';
+  assert.match(productImage(u, 1200), /e_background_removal/);
+  assert.doesNotMatch(productImage(u, 1200, { plain: true }), /e_background_removal/);
+});
