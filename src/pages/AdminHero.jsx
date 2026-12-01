@@ -250,7 +250,7 @@ export default function AdminHero() {
               ref={previewRef}
               className="relative aspect-[4/5] w-full touch-none overflow-hidden rounded-lg bg-wine-3 sm:aspect-video"
             >
-              {draft.type === 'video' ? (
+              {!draft.url ? null : draft.type === 'video' ? (
                 <video className="absolute inset-0 h-full w-full object-cover" src={draft.url} muted autoPlay loop playsInline />
               ) : (
                 <img className="absolute inset-0 h-full w-full object-cover" src={draft.url} alt="Hero preview" />

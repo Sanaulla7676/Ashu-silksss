@@ -2,8 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { subscribeToHeroSettings, saveHeroSettings } from '../services/hero';
 
 export const DEFAULT_HERO = {
-  type: 'video',
-  url: '/ashuvedio.mp4',
+  type: 'image',
+  url: '',
   eyebrow: 'Ashu Silks · Pure Silk',
   headline: 'Drape in',
   headlineAccent: 'timeless silk.',

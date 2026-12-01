@@ -38,19 +38,22 @@ function atlasStyle(imageIndex) {
 
 const DEFAULT_SIZES = '(min-width: 1024px) 40vw, 60vw';
 
-export default function ProductMedia({ url, className = '', productName = '', colour = '', imageIndex, priority = false, eager = false, imageWidth, poster, sizes }) {
+export default function ProductMedia({ url, className = '', productName = '', colour = '', imageIndex, priority = false, eager = false, imageWidth, poster, sizes, noFallback = false }) {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => { setFailed(false); setAttempt(0); }, [url]);
 
   // The cream-background treatment is heavy for Cloudinary and can fail or
   // time out on large sizes. Step down instead of showing placeholder art:
-  // 1) same treatment at a smaller size, 2) the plain optimised photo.
+  // 1) same treatment at a smaller size, 2) the plain optimised photo,
+  // 3) the original upload exactly as stored.
   const isCloudinary = /res\.cloudinary\.com/i.test(url || '');
   const handleImageError = () => {
-    if (isCloudinary && attempt < 2) setAttempt(attempt + 1);
+    if (isCloudinary && attempt < 3) setAttempt(attempt + 1);
     else setFailed(true);
   };
+
+  if (noFallback && (!url || failed)) return null;
 
   if (!url || failed) {
     if (isValidImageIndex(imageIndex)) {
@@ -114,7 +117,8 @@ export default function ProductMedia({ url, className = '', productName = '', co
   const maxWidth = imageWidth || (priority ? 1400 : 720);
   const src = attempt === 0 ? productImage(url, maxWidth)
     : attempt === 1 ? productImage(url, Math.min(maxWidth, 720))
-    : productImage(url, Math.min(maxWidth, 1200), { plain: true });
+    : attempt === 2 ? productImage(url, Math.min(maxWidth, 1200), { plain: true })
+    : url; // last resort: the untouched original upload
   const srcSet = attempt === 0 ? productImageSrcSet(url, Math.max(maxWidth, 720)) : undefined;
   return (
     <img
