@@ -30,8 +30,7 @@ export default function ProductCard({ product, priority = false }) {
 
   const handleAdd = e => {
     e.preventDefault();
-    flyProductToCart(e.currentTarget);
-    addToCart(product);
+    flyProductToCart(e.currentTarget, () => addToCart(product));
   };
 
   const handleWishlist = e => {
@@ -112,7 +111,7 @@ export default function ProductCard({ product, priority = false }) {
           </Link>
         ) : (
           <button className="btn-primary w-full py-2! text-[0.78rem]!" onClick={handleAdd}>
-            <ShoppingBag size={14} /> Add to cart
+            <ShoppingBag size={14} /> Add to Cart
           </button>
         )}
       </div>
