@@ -5,7 +5,14 @@ function findSource(trigger) {
   const scope = trigger?.closest?.('[data-cart-fly-card], [role="dialog"]') || document;
   const imageFrame = scope.querySelector?.('[data-cart-fly-image]');
   const activeFrame = imageFrame?.querySelector('[data-cart-fly-active]') || imageFrame;
-  return activeFrame?.querySelector(CART_IMAGE_SELECTOR) || activeFrame ||
+  const candidates = activeFrame ? [...activeFrame.querySelectorAll(CART_IMAGE_SELECTOR)] : [];
+  const visibleMedia = candidates.find(node => {
+    const rect = node.getBoundingClientRect();
+    const style = window.getComputedStyle(node);
+    return rect.width > 2 && rect.height > 2 && style.display !== 'none' &&
+      style.visibility !== 'hidden' && Number(style.opacity) > 0.2;
+  });
+  return visibleMedia || candidates[0] || activeFrame ||
     document.querySelector('[data-cart-fly-image]')?.querySelector(CART_IMAGE_SELECTOR) ||
     document.querySelector('[data-cart-fly-image]');
 }
