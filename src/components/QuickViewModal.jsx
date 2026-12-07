@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, ShoppingBag, Heart, ArrowRight, Check, MessageCircle } from 'lucide-react';
+import { X, ShoppingBag, Heart, ArrowRight, MessageCircle } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import ProductMedia from './ProductMedia';
 import { useCart } from '../hooks/useCart';
 import { useWishlist } from '../hooks/useWishlist';
 import { money, mediaUrls, discountPercent } from '../utils';
+import { flyProductToCart } from '../utils/cartAnimation';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -14,9 +15,8 @@ export default function QuickViewModal({ product, onClose }) {
   const { addToCart } = useCart();
   const { addToWishlist, isInWishlist } = useWishlist();
   const [active, setActive] = useState(0);
-  const [added, setAdded] = useState(false);
 
-  useEffect(() => { setActive(0); setAdded(false); }, [product?.id]);
+  useEffect(() => { setActive(0); }, [product?.id]);
 
   // Close on Escape and stop the page behind from scrolling.
   useEffect(() => {
@@ -60,6 +60,7 @@ export default function QuickViewModal({ product, onClose }) {
           exit={{ opacity: 0 }}
           onClick={onClose}
           role="dialog"
+          data-cart-fly-card
           aria-modal="true"
           aria-label={`Quick view — ${product.name}`}
         >
@@ -82,7 +83,7 @@ export default function QuickViewModal({ product, onClose }) {
             <div className="grid gap-0 sm:grid-cols-[1.05fr_1fr]">
               {/* Gallery */}
               <div className="bg-ivory">
-                <div className="relative aspect-[4/5] overflow-hidden">
+                <div data-cart-fly-image className="relative aspect-[4/5] overflow-hidden">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={gallery[active] || (photoIndexes[active] ?? product.imageIndex ?? active)}
@@ -163,10 +164,10 @@ export default function QuickViewModal({ product, onClose }) {
                       <MessageCircle size={14} /> Enquire for Price
                     </Link>
                   ) : (
-                    <button onClick={() => { addToCart(product); setAdded(true); setTimeout(() => setAdded(false), 1600); toast.success(`${product.name} added to bag`); }}
+                    <button onClick={event => { flyProductToCart(event.currentTarget); addToCart(product); }}
                       className="as-shine flex items-center justify-center gap-2 rounded-[6px] bg-wine py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110">
-                      {added ? <Check size={14} /> : <ShoppingBag size={14} />}
-                      {added ? 'Added to bag' : 'Add to Bag'}
+                      <ShoppingBag size={14} />
+                      Add to Bag
                     </button>
                   )}
 
