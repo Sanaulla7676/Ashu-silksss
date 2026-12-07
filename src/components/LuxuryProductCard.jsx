@@ -106,8 +106,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
   const tagline = taglineFor(product);
 
   const handleAdd = event => {
-    flyProductToCart(event.currentTarget);
-    addToCart(product);
+    flyProductToCart(event.currentTarget, () => addToCart(product));
   };
 
   return (
@@ -276,7 +275,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
           ) : (
             <button onClick={handleAdd} className="relative mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 overflow-hidden rounded-[6px] bg-ivory py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:mt-3.5 sm:min-h-0 sm:gap-2 sm:py-[11px] sm:text-[10.5px] sm:tracking-[0.18em]">
               <span className="absolute inset-0 -translate-x-full bg-gold transition-transform duration-500 ease-out group-hover:translate-x-0" />
-              <span className="relative z-[1] flex items-center gap-1.5 sm:gap-2"><ShoppingBag size={12} />Add to Bag</span>
+              <span className="relative z-[1] flex items-center gap-1.5 sm:gap-2"><ShoppingBag size={12} />Add to Cart</span>
             </button>
           )}
         </div>
