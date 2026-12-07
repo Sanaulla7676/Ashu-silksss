@@ -13,6 +13,7 @@ import { subscribeToLiveProducts } from '../services/liveCatalog';
 import { createEnquiry } from '../services/firestore';
 import { generateEnquiryMessage, generateWhatsAppLink } from '../services/whatsapp';
 import { discountPercent, mediaUrls, money, productPhotoCount } from '../utils';
+import { flyProductToCart } from '../utils/cartAnimation';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -101,9 +102,9 @@ export default function ProductDetail() {
     window.open(generateWhatsAppLink(generateEnquiryMessage(product, form)), '_blank');
   };
 
-  const handleAdd = () => {
+  const handleAdd = event => {
+    flyProductToCart(event.currentTarget);
     addToCart(product);
-    toast.success(`${product.name} added to cart`);
   };
 
   const handleWishlist = () => {
@@ -129,7 +130,7 @@ export default function ProductDetail() {
   return (
     <>
       <Breadcrumbs items={[{ label: 'Products', to: '/products' }, { label: product.name }]} />
-      <section className="pb-28 pt-2 md:pb-24">
+      <section data-cart-fly-card className="pb-28 pt-2 md:pb-24">
         <div className="container grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <ProductGallery
