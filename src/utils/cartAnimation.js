@@ -4,7 +4,8 @@ const CART_IMAGE_SELECTOR = 'img, video, [role="img"]';
 function findSource(trigger) {
   const scope = trigger?.closest?.('[data-cart-fly-card], [role="dialog"]') || document;
   const imageFrame = scope.querySelector?.('[data-cart-fly-image]');
-  return imageFrame?.querySelector(CART_IMAGE_SELECTOR) || imageFrame ||
+  const activeFrame = imageFrame?.querySelector('[data-cart-fly-active]') || imageFrame;
+  return activeFrame?.querySelector(CART_IMAGE_SELECTOR) || activeFrame ||
     document.querySelector('[data-cart-fly-image]')?.querySelector(CART_IMAGE_SELECTOR) ||
     document.querySelector('[data-cart-fly-image]');
 }
