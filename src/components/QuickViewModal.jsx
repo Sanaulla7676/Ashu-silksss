@@ -164,10 +164,10 @@ export default function QuickViewModal({ product, onClose }) {
                       <MessageCircle size={14} /> Enquire for Price
                     </Link>
                   ) : (
-                    <button onClick={event => { flyProductToCart(event.currentTarget); addToCart(product); }}
+                    <button onClick={event => { flyProductToCart(event.currentTarget, () => addToCart(product)); }}
                       className="as-shine flex items-center justify-center gap-2 rounded-[6px] bg-wine py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110">
                       <ShoppingBag size={14} />
-                      Add to Bag
+                      Add to Cart
                     </button>
                   )}
 
