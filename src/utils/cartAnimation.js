@@ -1,5 +1,6 @@
 const CART_TARGET_SELECTOR = '[data-floating-cart-target]';
 const CART_IMAGE_SELECTOR = 'img, video, [role="img"]';
+const FLIGHT_DURATION = 1500;
 
 function findSource(trigger) {
   const scope = trigger?.closest?.('[data-cart-fly-card], [role="dialog"]') || document;
@@ -52,31 +53,63 @@ function makeFlyer(source) {
     height: '1px',
     margin: '0',
     padding: '0',
-    border: '1px solid rgba(255,255,255,.72)',
-    borderRadius: '9px',
+    border: '1px solid rgba(255,255,255,.82)',
+    borderRadius: '10px',
     overflow: 'hidden',
     objectFit: 'cover',
-    boxShadow: '0 14px 34px rgba(20,10,10,.28)',
+    boxShadow: '0 18px 42px rgba(20,10,10,.32)',
     transformOrigin: 'center center',
-    willChange: 'transform, opacity',
+    willChange: 'transform, opacity, filter',
   });
   return flyer;
 }
 
-export function flyProductToCart(trigger) {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+function bounceCart(target) {
+  if (typeof target.animate === 'function') {
+    target.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.14)' },
+        { transform: 'scale(.97)' },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' }
+    );
+    return;
+  }
+  target.classList.remove('cart-target-bounce');
+  void target.offsetWidth;
+  target.classList.add('cart-target-bounce');
+  window.setTimeout(() => target.classList.remove('cart-target-bounce'), 500);
+}
+
+/**
+ * Flies the selected product photo into the floating cart.
+ * The cart is updated only when the 1.5 second flight reaches its destination.
+ */
+export function flyProductToCart(trigger, onArrive) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    onArrive?.();
+    return;
+  }
 
   const target = document.querySelector(CART_TARGET_SELECTOR);
   const source = findSource(trigger);
-  if (!target || !source) return;
+  if (!target || !source) {
+    onArrive?.();
+    return;
+  }
 
   const from = source.getBoundingClientRect();
   const to = target.getBoundingClientRect();
-  if (from.width < 2 || from.height < 2 || to.width < 2 || to.height < 2) return;
+  if (from.width < 2 || from.height < 2 || to.width < 2 || to.height < 2) {
+    onArrive?.();
+    return;
+  }
 
   const aspect = from.width / from.height || 0.75;
-  const width = Math.min(108, Math.max(64, from.width * 0.38));
-  const height = Math.min(132, Math.max(78, width / aspect));
+  const width = Math.min(116, Math.max(68, from.width * 0.4));
+  const height = Math.min(142, Math.max(84, width / aspect));
   const startX = from.left + from.width / 2;
   const startY = from.top + from.height / 2;
   const endX = to.left + to.width / 2;
@@ -90,55 +123,96 @@ export function flyProductToCart(trigger) {
     top: `${startY}px`,
     width: `${width}px`,
     height: `${height}px`,
-    transform: 'translate(-50%, -50%)',
+    transform: 'translate(-50%, -50%) scale(.76)',
   });
   document.body.appendChild(flyer);
 
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const bounceCart = () => {
-    if (typeof target.animate === 'function') {
-      target.animate(
-        [
-          { transform: 'scale(1)' },
-          { transform: 'scale(1.16)' },
-          { transform: 'scale(.96)' },
-          { transform: 'scale(1)' },
-        ],
-        { duration: 420, easing: 'ease-out' }
-      );
-      return;
+  const isButton = trigger?.tagName?.toLowerCase() === 'button';
+  if (isButton) {
+    trigger.disabled = true;
+    trigger.setAttribute('aria-busy', 'true');
+  }
+
+  let completed = false;
+  const finish = () => {
+    if (completed) return;
+    completed = true;
+    flyer.remove();
+    if (isButton && trigger.isConnected) {
+      trigger.disabled = false;
+      trigger.removeAttribute('aria-busy');
     }
-    target.classList.remove('cart-target-bounce');
-    void target.offsetWidth;
-    target.classList.add('cart-target-bounce');
-    window.setTimeout(() => target.classList.remove('cart-target-bounce'), 500);
+    onArrive?.();
+    bounceCart(target);
   };
 
   if (typeof flyer.animate !== 'function') {
+    // Older browsers still add the item after the same visual timing.
     flyer.remove();
-    bounceCart();
+    window.setTimeout(finish, FLIGHT_DURATION);
     return;
   }
 
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const keyframes = reducedMotion
     ? [
-        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-        { transform: `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px)) scale(.18)`, opacity: 0.1 },
+        { transform: 'translate(-50%, -50%) scale(.9)', opacity: 1, offset: 0 },
+        { transform: `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px)) scale(.18)`, opacity: 0.12, offset: 1 },
       ]
     : [
-        { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
-        { transform: `translate(calc(-50% + ${deltaX * 0.52}px), calc(-50% + ${deltaY * 0.52 - 82}px)) scale(.78) rotate(-8deg)`, opacity: 1, offset: 0.58 },
-        { transform: `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px)) scale(.16) rotate(12deg)`, opacity: 0.12, offset: 1 },
+        // Lift the product image out of its card.
+        {
+          transform: 'translate(-50%, -50%) scale(.78) rotate(0deg)',
+          opacity: 1,
+          filter: 'brightness(1)',
+          offset: 0,
+          easing: 'cubic-bezier(.2,.75,.25,1)',
+        },
+        // Make it visibly rise and grow before it starts moving across the page.
+        {
+          transform: 'translate(-50%, calc(-50% - 42px)) scale(1.1) rotate(-2deg)',
+          opacity: 1,
+          filter: 'brightness(1.06)',
+          offset: 0.18,
+          easing: 'cubic-bezier(.2,.8,.25,1)',
+        },
+        // Brief floating pause so the selected photo is clearly visible.
+        {
+          transform: 'translate(-50%, calc(-50% - 46px)) scale(1.08) rotate(0deg)',
+          opacity: 1,
+          filter: 'brightness(1.04)',
+          offset: 0.29,
+          easing: 'cubic-bezier(.35,0,.2,1)',
+        },
+        // Slow, arcing flight toward the cart.
+        {
+          transform: `translate(calc(-50% + ${deltaX * 0.46}px), calc(-50% + ${deltaY * 0.46 - 112}px)) scale(.82) rotate(7deg)`,
+          opacity: 1,
+          filter: 'brightness(1.02)',
+          offset: 0.67,
+          easing: 'cubic-bezier(.35,.05,.35,1)',
+        },
+        {
+          transform: `translate(calc(-50% + ${deltaX * 0.82}px), calc(-50% + ${deltaY * 0.82 - 34}px)) scale(.48) rotate(-5deg)`,
+          opacity: 0.92,
+          filter: 'brightness(1)',
+          offset: 0.88,
+          easing: 'cubic-bezier(.22,1,.36,1)',
+        },
+        // Shrink neatly into the cart.
+        {
+          transform: `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px)) scale(.12) rotate(10deg)`,
+          opacity: 0.08,
+          filter: 'brightness(1)',
+          offset: 1,
+        },
       ];
 
   const animation = flyer.animate(keyframes, {
-    duration: reducedMotion ? 180 : 720,
-    easing: 'cubic-bezier(.22, 1, .36, 1)',
+    duration: FLIGHT_DURATION,
+    easing: 'linear',
     fill: 'forwards',
   });
-  animation.onfinish = () => {
-    flyer.remove();
-    bounceCart();
-  };
-  animation.oncancel = () => flyer.remove();
+  animation.onfinish = finish;
+  animation.oncancel = finish;
 }
