@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, ArrowRight, Check, Eye, MessageCircle } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, Eye, MessageCircle } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import toast from 'react-hot-toast';
 import ProductMedia from './ProductMedia';
@@ -8,6 +8,7 @@ import { useCart } from '../hooks/useCart';
 import { useWishlist } from '../hooks/useWishlist';
 import { useImagePalette } from '../hooks/useImagePalette';
 import { money, mediaUrl, mediaUrls, discountPercent, productImage, productImageSrcSet } from '../utils';
+import { flyProductToCart } from '../utils/cartAnimation';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -83,7 +84,6 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
   const discount = discountPercent(product.price, product.mrp);
 
   const [heartPop, setHeartPop] = useState(false);
-  const [added, setAdded] = useState(false);
 
   // Pointer-follow tilt on the photo.
   const frameRef = useRef(null);
@@ -105,15 +105,14 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
   const extraSwatches = Math.max(palette.length - 4, 0);
   const tagline = taglineFor(product);
 
-  const handleAdd = () => {
+  const handleAdd = event => {
+    flyProductToCart(event.currentTarget);
     addToCart(product);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1600);
-    toast.success(`${product.name} added to bag`);
   };
 
   return (
     <motion.article
+      data-cart-fly-card
       variants={cardReveal}
       className="group relative flex flex-col overflow-hidden rounded-[14px] border border-ink/[0.07] bg-paper shadow-[0_2px_14px_-6px_rgba(37,25,15,.16)] transition-all duration-[550ms] ease-out hover:-translate-y-1.5 hover:border-gold/30 hover:shadow-[0_28px_54px_-24px_rgba(37,25,15,.45)]"
       style={{ perspective: 1000 }}
@@ -123,6 +122,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
         ref={frameRef}
         onPointerMove={onPointerMove}
         onPointerLeave={resetTilt}
+        data-cart-fly-image
         className="relative aspect-[1.06] overflow-hidden bg-ivory"
       >
         <Link to={`/product/${product.id}`} className="block h-full w-full">
@@ -276,7 +276,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
           ) : (
             <button onClick={handleAdd} className="relative mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 overflow-hidden rounded-[6px] bg-ivory py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:mt-3.5 sm:min-h-0 sm:gap-2 sm:py-[11px] sm:text-[10.5px] sm:tracking-[0.18em]">
               <span className="absolute inset-0 -translate-x-full bg-gold transition-transform duration-500 ease-out group-hover:translate-x-0" />
-              <span className="relative z-[1] flex items-center gap-1.5 sm:gap-2">{added ? <Check size={12} /> : <ShoppingBag size={12} />}{added ? 'Added' : 'Add to Bag'}</span>
+              <span className="relative z-[1] flex items-center gap-1.5 sm:gap-2"><ShoppingBag size={12} />Add to Bag</span>
             </button>
           )}
         </div>
