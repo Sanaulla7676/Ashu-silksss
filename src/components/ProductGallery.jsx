@@ -54,7 +54,7 @@ export default function ProductGallery({ media = [], badge, productName = '', co
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex">
             {images.map(({ url, imageIndex: tileIndex, key }, i) => (
-              <div className="min-w-0 flex-[0_0_100%]" key={key}>
+              <div data-cart-fly-active={i === selected ? 'true' : undefined} className="min-w-0 flex-[0_0_100%]" key={key}>
                 <div className="aspect-[3/4] w-full">
                   <ProductMedia url={url} productName={productName} colour={colour} imageIndex={tileIndex ?? imageIndex} priority={i === selected} eager={Math.abs(i - selected) === 1} imageWidth={1200} sizes="(min-width: 1024px) 45vw, 100vw" />
                 </div>
