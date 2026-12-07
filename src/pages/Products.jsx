@@ -15,6 +15,7 @@ import { useProducts } from '../hooks/useProducts';
 import { useCart } from '../hooks/useCart';
 import { useWishlist } from '../hooks/useWishlist';
 import { money, mediaUrl, mediaUrls, discountPercent, productImage } from '../utils';
+import { flyProductToCart } from '../utils/cartAnimation';
 
 const PAGE_SIZE = 12;
 const EASE = [0.22, 1, 0.36, 1];
@@ -169,6 +170,7 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
 
   return (
     <motion.article
+      data-cart-fly-card
       variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE, delay: (index % PAGE_SIZE) * 0.06 } } }}
       whileHover={{ y: -4 }}
       transition={{ duration: 0.25, ease: EASE }}
@@ -177,7 +179,7 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-ivory">
+      <div data-cart-fly-image className="relative aspect-[4/5] overflow-hidden bg-ivory">
         <Link to={`/product/${product.id}`} aria-label={product.name}>
           {(imageFailed || !images[0]) ? (
             <div className="absolute inset-0">
@@ -284,7 +286,7 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
               whileTap={{ scale: 0.92 }}
               transition={{ duration: 0.2, ease: EASE }}
               className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[7px] bg-wine px-3 text-[10px] font-bold uppercase tracking-wide text-white sm:grid sm:h-10 sm:min-h-0 sm:w-10 sm:shrink-0 sm:place-items-center sm:px-0"
-              onClick={() => { addToCart(product); toast.success(`${product.name} added to cart`); }}
+              onClick={event => { flyProductToCart(event.currentTarget); addToCart(product); }}
               aria-label="Add to bag"
             >
               <ShoppingBag size={16} />
@@ -303,7 +305,7 @@ function QuickView({ product, onClose }) {
   const discount = discountPercent(product.price, product.mrp);
   return (
     <Modal title="Quick view" onClose={onClose}>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div data-cart-fly-card className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="aspect-[4/5] overflow-hidden rounded-lg bg-ivory">
           <ProductGallery media={mediaUrls(product)} imageIndexes={product.imageIndexes} imageIndex={product.imageIndex} productName={product.name} colour={product.colour} />
         </div>
@@ -322,7 +324,7 @@ function QuickView({ product, onClose }) {
                 <MessageCircle size={16} /> Enquire for price
               </Link>
             ) : (
-              <button className="btn-primary" onClick={() => { addToCart(product); toast.success(`${product.name} added to cart`); onClose(); }}>
+              <button className="btn-primary" onClick={event => { flyProductToCart(event.currentTarget); addToCart(product); onClose(); }}>
                 <ShoppingBag size={16} /> Add to bag
               </button>
             )}
