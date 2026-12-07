@@ -214,6 +214,13 @@
   }
 }
 
+@keyframes cart-target-bounce {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.16); }
+  70% { transform: scale(.96); }
+}
+.cart-target-bounce { animation: cart-target-bounce .42s ease-out; }
+
 /* Sweeping gloss for buttons and badges. */
 .as-shine { position: relative; overflow: hidden; isolation: isolate; }
 .as-shine::after {
