@@ -49,7 +49,7 @@ export default function ProductGallery({ media = [], badge, productName = '', co
   const activeImage = images[Math.min(selected, images.length - 1)] || images[0];
 
   return (
-    <div>
+    <div data-cart-fly-image>
       <div className="relative overflow-hidden rounded-md bg-gold-2/25 shadow-[var(--shadow-lift)]">
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex">
