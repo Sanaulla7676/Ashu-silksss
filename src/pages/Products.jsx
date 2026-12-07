@@ -287,7 +287,7 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
               transition={{ duration: 0.2, ease: EASE }}
               className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[7px] bg-wine px-3 text-[10px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-wine-2 active:scale-[0.98]"
               onClick={event => { flyProductToCart(event.currentTarget, () => addToCart(product)); }}
-              aria-label="Add to bag"
+              aria-label="Add to Cart"
             >
               <ShoppingBag size={16} />
               <span>Add to Cart</span>
@@ -324,8 +324,8 @@ function QuickView({ product, onClose }) {
                 <MessageCircle size={16} /> Enquire for price
               </Link>
             ) : (
-              <button className="btn-primary" onClick={event => { flyProductToCart(event.currentTarget); addToCart(product); onClose(); }}>
-                <ShoppingBag size={16} /> Add to bag
+              <button className="btn-primary" onClick={event => { flyProductToCart(event.currentTarget, () => addToCart(product)); onClose(); }}>
+                <ShoppingBag size={16} /> Add to Cart
               </button>
             )}
             <Link className="btn-ghost" to={`/product/${product.id}`} onClick={onClose}>View full details</Link>
