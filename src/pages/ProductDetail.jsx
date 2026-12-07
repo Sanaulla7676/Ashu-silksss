@@ -103,8 +103,7 @@ export default function ProductDetail() {
   };
 
   const handleAdd = event => {
-    flyProductToCart(event.currentTarget);
-    addToCart(product);
+    flyProductToCart(event.currentTarget, () => addToCart(product));
   };
 
   const handleWishlist = () => {
