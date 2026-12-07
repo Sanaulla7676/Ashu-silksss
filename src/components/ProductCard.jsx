@@ -6,6 +6,7 @@ import ProductMedia from './ProductMedia';
 import { money, mediaUrl, discountPercent } from '../utils';
 import { useCart } from '../hooks/useCart';
 import { useWishlist } from '../hooks/useWishlist';
+import { flyProductToCart } from '../utils/cartAnimation';
 
 export default function ProductCard({ product, priority = false }) {
   const { addToCart } = useCart();
@@ -29,8 +30,8 @@ export default function ProductCard({ product, priority = false }) {
 
   const handleAdd = e => {
     e.preventDefault();
+    flyProductToCart(e.currentTarget);
     addToCart(product);
-    toast.success(`${product.name} added to cart`);
   };
 
   const handleWishlist = e => {
@@ -41,6 +42,7 @@ export default function ProductCard({ product, priority = false }) {
 
   return (
     <motion.article
+      data-cart-fly-card
       className="card-surface group relative overflow-hidden [transform-style:preserve-3d] [will-change:transform] hover:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.28)]"
       style={{ rotateX, rotateY, transformPerspective: 1000 }}
       onMouseMove={handleMove}
@@ -51,7 +53,7 @@ export default function ProductCard({ product, priority = false }) {
       transition={{ duration: 0.35, ease: 'easeOut' }}
     >
       <Link to={`/product/${product.id}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-ivory">
+        <div data-cart-fly-image className="relative aspect-[3/4] overflow-hidden bg-ivory">
           <div className="h-full w-full transition-transform duration-300 group-hover:scale-[1.04]">
             <ProductMedia url={mediaUrl(product)} productName={product.name} colour={product.colour} imageIndex={product.imageIndex} priority={priority} imageWidth={priority ? 800 : 640} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" />
           </div>
