@@ -285,12 +285,12 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
               whileHover={{ backgroundColor: 'var(--color-wine-2)' }}
               whileTap={{ scale: 0.92 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[7px] bg-wine px-3 text-[10px] font-bold uppercase tracking-wide text-white sm:grid sm:h-10 sm:min-h-0 sm:w-10 sm:shrink-0 sm:place-items-center sm:px-0"
-              onClick={event => { flyProductToCart(event.currentTarget); addToCart(product); }}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[7px] bg-wine px-3 text-[10px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-wine-2 active:scale-[0.98]"
+              onClick={event => { flyProductToCart(event.currentTarget, () => addToCart(product)); }}
               aria-label="Add to bag"
             >
               <ShoppingBag size={16} />
-              <span className="sm:hidden">Add to Bag</span>
+              <span>Add to Cart</span>
             </motion.button>
           )}
         </div>
