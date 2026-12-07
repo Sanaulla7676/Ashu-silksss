@@ -5,7 +5,8 @@ import toast from 'react-hot-toast';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useCart } from '../hooks/useCart';
 import { useWishlist } from '../hooks/useWishlist';
-import { mediaUrl, money, productImage } from '../utils';
+import ProductMedia from '../components/ProductMedia';
+import { mediaUrl, money } from '../utils';
 
 export default function Cart() {
   const { cart, updateQuantity, removeFromCart, getTotal } = useCart();
@@ -41,23 +42,25 @@ export default function Cart() {
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_380px]">
               <div className="grid gap-3.5">
                 <AnimatePresence initial={false}>
-                  {cart.map((item, index) => (
+                  {cart.map(item => (
                     <motion.div
-                      className="grid grid-cols-[76px_1fr] items-start gap-4 rounded-md border border-ink/10 bg-paper p-3.5 sm:grid-cols-[92px_1fr_auto_auto] sm:items-center"
+                      className="grid grid-cols-[84px_minmax(0,1fr)] items-start gap-3 rounded-md border border-ink/10 bg-paper p-3 sm:grid-cols-[92px_1fr_auto_auto] sm:items-center sm:gap-4 sm:p-3.5"
                       key={item.id}
                       layout
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -20 }}
                     >
-                      <img className="h-24 w-[76px] rounded object-cover sm:h-[116px] sm:w-[92px]" src={productImage(mediaUrl(item), 360)} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" alt={item.name} />
+                      <div className="h-28 w-[84px] overflow-hidden rounded sm:h-[116px] sm:w-[92px]">
+                        <ProductMedia url={mediaUrl(item)} productName={item.name} colour={item.colour} imageIndex={item.imageIndexes?.[0] ?? item.imageIndex} className="rounded object-cover" />
+                      </div>
                       <div>
                         <Link to={`/product/${item.id}`}><h3 className="text-[0.95rem] font-medium text-ink hover:text-wine sm:text-base">{item.name}</h3></Link>
-                        <p className="my-1 text-sm text-muted">{item.category} · {item.fabric}</p>
+                        <p className="my-1 text-xs leading-relaxed text-muted sm:text-sm">{item.category} · {item.fabric}</p>
                         <b className="text-ink">{money(item.price)}</b>
                         <button
                           type="button"
-                          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition-colors hover:text-wine"
+                          className="as-mobile-save-later mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition-colors hover:text-wine"
                           onClick={() => saveForLater(item)}
                         >
                           <Heart size={13} /> Save for later
@@ -65,18 +68,18 @@ export default function Cart() {
                       </div>
                       <div className="col-span-2 mt-2 flex items-center justify-between gap-2 sm:col-span-1 sm:mt-0 sm:justify-self-start">
                         <div className="flex items-center gap-2 rounded-full border border-ink/10 bg-ivory p-1">
-                          <button className="grid h-8 w-8 place-items-center rounded-full border border-ink/10 bg-paper" onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus size={14} /></button>
+                          <button className="grid h-11 w-11 place-items-center rounded-full border border-ink/10 bg-paper sm:h-8 sm:w-8" onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus size={14} /></button>
                           <span className="w-5 text-center font-bold">{item.quantity}</span>
-                          <button className="grid h-8 w-8 place-items-center rounded-full border border-ink/10 bg-paper" onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus size={14} /></button>
+                          <button className="grid h-11 w-11 place-items-center rounded-full border border-ink/10 bg-paper sm:h-8 sm:w-8" onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus size={14} /></button>
                         </div>
-                        <button className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-paper text-danger sm:h-8 sm:w-8" onClick={() => removeFromCart(item.id)}><Trash2 size={18} /></button>
+                        <button className="grid h-11 w-11 place-items-center rounded-full border border-ink/10 bg-paper text-danger sm:h-8 sm:w-8" onClick={() => removeFromCart(item.id)}><Trash2 size={18} /></button>
                       </div>
                     </motion.div>
                   ))}
                 </AnimatePresence>
               </div>
 
-              <aside className="card-surface sticky top-28 p-5 sm:p-6">
+              <aside className="card-surface p-5 sm:sticky sm:top-28 sm:p-6">
                 <h3 className="mb-3 font-display text-ink">Order Summary</h3>
                 <p className="flex justify-between border-b border-ink/10 pb-2.5 text-muted"><span>Subtotal</span><b className="text-ink">{money(total)}</b></p>
                 <p className="flex justify-between border-b border-ink/10 py-2.5 text-muted"><span>Delivery</span><b className="text-ink">{money(delivery)}</b></p>

@@ -181,7 +181,7 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
         <Link to={`/product/${product.id}`} aria-label={product.name}>
           {(imageFailed || !images[0]) ? (
             <div className="absolute inset-0">
-              <ProductMedia url="" productName={product.name} colour={product.colour} imageIndex={product.imageIndex} />
+              <ProductMedia url="" productName={product.name} colour={product.colour} imageIndex={imageIndexes[0] ?? product.imageIndex} />
             </div>
           ) : (
             <motion.img src={images[0]} alt={product.name} loading={index < 2 ? 'eager' : 'lazy'} fetchPriority={index < 2 ? 'high' : 'auto'} decoding="async"
@@ -228,7 +228,7 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
         <motion.button
           whileHover={{ scale: 1.08 }}
           transition={{ duration: 0.2, ease: EASE }}
-          className="absolute right-3 top-3 z-[2] grid h-9 w-9 place-items-center rounded-full bg-white/95 text-wine shadow-sm"
+          className="absolute right-3 top-3 z-[2] grid h-11 w-11 place-items-center rounded-full bg-white/95 text-wine shadow-sm sm:h-9 sm:w-9"
           onClick={() => { addToWishlist(product.id); toast(wished ? 'Removed from wishlist' : 'Saved to wishlist', { icon: wished ? '💔' : '❤️' }); }}
           aria-label="Add to wishlist"
         >
@@ -239,14 +239,14 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
           initial={false}
           animate={{ y: hovered ? 0 : 14, opacity: hovered ? 1 : 0 }}
           transition={{ duration: 0.3, ease: EASE }}
-          className="absolute inset-x-2.5 bottom-2.5 z-[2] flex h-9 items-center justify-center rounded-[6px] bg-wine-2/85 text-[11px] font-bold uppercase tracking-wide text-white backdrop-blur-sm"
+          className="as-mobile-quick-view absolute inset-x-2.5 bottom-2.5 z-[2] flex h-11 items-center justify-center rounded-[6px] bg-wine-2/85 text-[11px] font-bold uppercase tracking-wide text-white backdrop-blur-sm sm:h-9"
           onClick={() => onQuickView(product)}
         >
           Quick View
         </motion.button>
       </div>
 
-      <div className="p-3.5">
+      <div className="p-2.5 sm:p-3.5">
         <Link to={`/product/${product.id}`}>
           <p className="line-clamp-2 min-h-[2.6em] text-[14px] font-medium leading-snug text-ink">{product.name}</p>
         </Link>
@@ -261,7 +261,7 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
           )}
         </div>
 
-        <div className="mt-2.5 flex items-end justify-between gap-2">
+        <div className="mt-2.5 flex flex-col items-stretch gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-wrap gap-1.5">
             {[product.fabric, product.pattern].filter(Boolean).slice(0, 2).map(tag => (
               <span key={tag} className="rounded-[4px] border border-ink/10 px-2 py-1 text-[10px] leading-none text-muted">
@@ -272,20 +272,23 @@ function PremiumProductCard({ product, index, newIds, onQuickView }) {
           {product.priceOnRequest ? (
             <Link
               to={`/product/${product.id}`}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[7px] bg-wine text-white"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[7px] bg-wine px-3 text-[10px] font-bold uppercase tracking-wide text-white sm:grid sm:h-10 sm:min-h-0 sm:w-10 sm:shrink-0 sm:place-items-center sm:px-0"
               aria-label="View product"
             >
               <ChevronRight size={16} />
+              <span className="sm:hidden">View product</span>
             </Link>
           ) : (
             <motion.button
               whileHover={{ backgroundColor: 'var(--color-wine-2)' }}
+              whileTap={{ scale: 0.92 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[7px] bg-wine text-white"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[7px] bg-wine px-3 text-[10px] font-bold uppercase tracking-wide text-white sm:grid sm:h-10 sm:min-h-0 sm:w-10 sm:shrink-0 sm:place-items-center sm:px-0"
               onClick={() => { addToCart(product); toast.success(`${product.name} added to cart`); }}
               aria-label="Add to bag"
             >
               <ShoppingBag size={16} />
+              <span className="sm:hidden">Add to Bag</span>
             </motion.button>
           )}
         </div>
@@ -440,7 +443,7 @@ export default function Products() {
       </div>
 
       <div className="mx-auto max-w-[1440px] px-5 pb-5 sm:px-10">
-        <h1 className="font-display text-[36px] font-semibold tracking-tight text-ink sm:text-[42px]">
+        <h1 className="font-display text-[clamp(1.8rem,7vw,2.25rem)] font-semibold tracking-tight text-ink sm:text-[42px]">
           {search ? `Results for "${search}"` : category === 'All' ? 'All Sarees' : `${category} Sarees`}
         </h1>
         <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted">Timeless weaves, rich zari and unmatched craftsmanship. Discover our exclusive collection of authentic sarees.</p>
@@ -454,14 +457,14 @@ export default function Products() {
         </div>
         <div className="flex flex-1 items-center justify-between gap-3 sm:flex-none sm:justify-end">
           <button
-            className="flex h-10 items-center gap-1.5 rounded-[7px] border border-ink/15 px-3 text-[12px] font-semibold text-ink lg:hidden"
+            className="flex h-11 items-center gap-1.5 rounded-[7px] border border-ink/15 px-3 text-[12px] font-semibold text-ink lg:hidden sm:h-10"
             onClick={() => setMobileFiltersOpen(true)}
           >
             <SlidersHorizontal size={14} /> Filter
           </button>
           <span className="whitespace-nowrap text-[13px] text-muted">{filtered.length} Products</span>
           <select
-            className="h-[44px] w-[240px] rounded-[7px] border border-ink/15 bg-paper px-3 text-[12px] text-ink outline-none"
+            className="h-11 w-[min(240px,40vw)] min-w-0 rounded-[7px] border border-ink/15 bg-paper px-2.5 text-[11px] text-ink outline-none sm:w-[240px] sm:px-3 sm:text-[12px]"
             value={sort}
             onChange={e => { setSort(e.target.value); setPage(1); }}
           >
@@ -485,7 +488,7 @@ export default function Products() {
             </div>
           ) : (
             <motion.div
-              className="grid grid-cols-2 gap-x-[22px] gap-y-[28px] md:grid-cols-3 xl:grid-cols-4"
+              className="grid grid-cols-2 gap-x-2.5 gap-y-6 sm:gap-x-[22px] sm:gap-y-[28px] md:grid-cols-3 xl:grid-cols-4"
               initial="hidden" animate="show"
               variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
             >

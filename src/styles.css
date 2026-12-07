@@ -200,6 +200,20 @@
 .as-cue { animation: as-cue 1.8s ease-in-out infinite; }
 .as-kenburns { animation: as-kenburns 22s ease-in-out infinite alternate; }
 
+/* Touch devices do not have hover. Keep product quick-view actions visible and tappable. */
+@media (hover: none) and (pointer: coarse) {
+  .as-mobile-quick-view {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    translate: 0 0 !important;
+    pointer-events: auto !important;
+  }
+
+  .as-mobile-save-later {
+    min-height: 40px;
+  }
+}
+
 /* Sweeping gloss for buttons and badges. */
 .as-shine { position: relative; overflow: hidden; isolation: isolate; }
 .as-shine::after {

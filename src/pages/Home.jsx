@@ -138,13 +138,13 @@ function SectionHeading({ kicker, title, action }) {
     <motion.div
       variants={reveal}
       {...inView}
-      className="as-in mb-[35px] flex items-center justify-between gap-4 sm:items-end"
+      className="as-in mb-6 flex items-center justify-between gap-4 sm:mb-[35px] sm:items-end"
     >
       <div>
         <motion.div variants={pop} className="mb-1.5 text-[10px] uppercase tracking-[0.28em] text-gold">
           {kicker}
         </motion.div>
-        <h2 className="m-0 font-display text-[37px] font-medium leading-none sm:text-[42px] lg:text-[48px]">
+        <h2 className="m-0 font-display text-[clamp(1.8rem,7vw,2.3rem)] font-medium leading-none sm:text-[42px] lg:text-[48px]">
           <span className="as-underline as-sheen">{title}</span>
         </h2>
       </div>
@@ -185,7 +185,6 @@ export default function Home() {
   // The hero stays pinned while the rest of the page rises over it.
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
   const heroDim = useTransform(scrollYProgress, [0, 1], [0, 0.55]);
   const heroTextY = useTransform(scrollYProgress, [0, 1], ['0%', '38%']);
   const heroTextFade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
@@ -261,14 +260,12 @@ export default function Home() {
       {/* HERO — pinned; the page scrolls over it */}
       <section
         ref={heroRef}
-        className="sticky top-0 z-0 grid min-h-[620px] items-end overflow-hidden bg-wine-3 sm:min-h-[640px] lg:min-h-[680px]"
+        className="sticky top-0 z-0 grid min-h-[560px] items-end overflow-hidden bg-wine-3 sm:min-h-[640px] lg:min-h-[680px]"
       >
         <div className="absolute inset-0">
-          <motion.div className="h-full w-full" style={{ scale: heroScale }}>
-            <div className="as-kenburns h-full w-full">
-              {hero.url && <ProductMedia url={hero.url} priority noFallback imageWidth={1600} sizes="100vw" />}
-            </div>
-          </motion.div>
+          <div className="h-full w-full scale-[1.06]">
+            {hero.url && <ProductMedia url={hero.url} priority noFallback imageWidth={1600} sizes="100vw" />}
+          </div>
           <div
             className="absolute inset-0"
             style={{
@@ -298,7 +295,7 @@ export default function Home() {
 
             <motion.h1
               variants={staggerFast}
-              className="my-[21px] mb-[25px] font-display text-[clamp(3.75rem,8vw,6.5rem)] font-medium leading-[0.79] tracking-[-0.03em]"
+              className="my-[21px] mb-[25px] font-display text-[clamp(2.9rem,14vw,4rem)] font-medium leading-[0.82] tracking-[-0.03em] sm:text-[clamp(3.75rem,8vw,6.5rem)] sm:leading-[0.79]"
               style={{ perspective: 800 }}
             >
               <WordReveal text={hero.headline || 'More Than'} className="block" />
@@ -358,7 +355,7 @@ export default function Home() {
 
         {/* CATEGORIES */}
         {shownCategories.length > 0 && (
-          <section className="py-[68px] lg:py-[92px]">
+          <section className="py-[52px] sm:py-[68px] lg:py-[92px]">
             <div className="container">
               <SectionHeading
                 kicker="Explore Our Weaves"
@@ -380,7 +377,7 @@ export default function Home() {
                 {shownCategories.map(cat => (
                   <motion.div key={cat} variants={reveal}>
                     <Link to={`/products/${encodeURIComponent(cat)}`} className="group block text-center">
-                      <div className="as-ring mx-auto aspect-square w-[88px] overflow-hidden rounded-full shadow-[0_9px_30px_rgba(49,35,22,.09)] transition-all duration-[450ms] group-hover:-translate-y-[6px] group-hover:shadow-[0_18px_38px_rgba(49,35,22,.22)] sm:w-[105px] lg:w-[126px]">
+                      <div className="as-ring mx-auto aspect-square w-[76px] overflow-hidden rounded-full shadow-[0_9px_30px_rgba(49,35,22,.09)] transition-all duration-[450ms] group-hover:-translate-y-[6px] group-hover:shadow-[0_18px_38px_rgba(49,35,22,.22)] sm:w-[105px] lg:w-[126px]">
                         <div className="h-full w-full transition-transform duration-[700ms] ease-out group-hover:scale-110">
                           <ProductMedia url={categoryImages?.[cat] || mediaUrl(byCategory[cat]?.[0] || {})} imageIndex={byCategory[cat]?.[0]?.imageIndexes?.[0] ?? byCategory[cat]?.[0]?.imageIndex ?? categoryFallbackImageIndexes[cat] ?? 0} imageWidth={480} sizes="(min-width: 1024px) 126px, (min-width: 640px) 105px, 88px" />
                         </div>
@@ -437,7 +434,7 @@ export default function Home() {
         </section>
 
         {/* LATEST PHOTO DROP */}
-        <section className="pb-[68px] lg:pb-[92px]">
+        <section className="pb-[52px] sm:pb-[68px] lg:pb-[92px]">
           <div className="container">
             <SectionHeading
               kicker="Latest Studio Drop"

@@ -93,6 +93,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
   const rotateY = useSpring(useTransform(px, [0, 1], [-6, 6]), { stiffness: 200, damping: 20 });
 
   const onPointerMove = e => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
     const rect = frameRef.current?.getBoundingClientRect();
     if (!rect) return;
     px.set((e.clientX - rect.left) / rect.width);
@@ -161,7 +162,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
 
         {/* Photo count, so people know there is more to see */}
         {photoCount > 1 && (
-          <span className="absolute bottom-3 right-3 z-[3] rounded-full bg-ink/55 px-2 py-[3px] text-[9px] font-medium text-white/90 backdrop-blur transition-opacity duration-300 group-hover:opacity-0">
+          <span className="absolute bottom-[60px] right-3 z-[3] rounded-full bg-ink/55 px-2 py-[3px] text-[9px] font-medium text-white/90 backdrop-blur transition-opacity duration-300 group-hover:opacity-0 sm:bottom-3">
             1/{photoCount}
           </span>
         )}
@@ -178,7 +179,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
             toast(wished ? 'Removed from wishlist' : 'Saved to wishlist', { icon: wished ? '💔' : '❤️' });
           }}
           aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
-          className={`absolute right-2 top-2 z-[3] grid h-[29px] w-[29px] place-items-center rounded-full shadow-sm backdrop-blur transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:right-3 sm:top-3 sm:h-[34px] sm:w-[34px] ${
+          className={`absolute right-2 top-2 z-[3] grid h-11 w-11 place-items-center rounded-full shadow-sm backdrop-blur transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:right-3 sm:top-3 sm:h-[34px] sm:w-[34px] ${
             wished ? 'bg-wine text-white' : 'bg-paper/95 text-ink hover:bg-white'
           }`}
         >
@@ -205,28 +206,28 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
         {onQuickView && (
           <button
             onClick={() => onQuickView(product)}
-            className="absolute inset-x-2 bottom-2 z-[3] flex translate-y-[130%] items-center justify-center gap-1.5 rounded-[6px] bg-paper/95 py-2 text-[8.5px] font-semibold uppercase tracking-[0.12em] text-ink opacity-0 shadow-lg backdrop-blur transition-all duration-[450ms] ease-out group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 sm:inset-x-3 sm:bottom-3 sm:gap-2 sm:py-2.5 sm:text-[10px] sm:tracking-[0.16em]"
+            className="as-mobile-quick-view absolute inset-x-2 bottom-2 z-[3] flex min-h-[44px] translate-y-[130%] items-center justify-center gap-1.5 rounded-[6px] bg-paper/95 py-2 text-[8.5px] font-semibold uppercase tracking-[0.12em] text-ink opacity-0 shadow-lg backdrop-blur transition-all duration-[450ms] ease-out group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 sm:inset-x-3 sm:bottom-3 sm:min-h-0 sm:gap-2 sm:py-2.5 sm:text-[10px] sm:tracking-[0.16em]"
           >
             <Eye size={13} /> Quick view
           </button>
         )}
 
         {discount > 0 && (
-          <span className="absolute bottom-3 left-3 z-[3] rounded-[4px] bg-wine px-2.5 py-[5px] text-[9px] font-bold uppercase tracking-[0.12em] text-white transition-opacity duration-300 group-hover:opacity-0">
+          <span className="absolute bottom-[60px] left-3 z-[3] rounded-[4px] bg-wine px-2.5 py-[5px] text-[9px] font-bold uppercase tracking-[0.12em] text-white transition-opacity duration-300 group-hover:opacity-0 sm:bottom-3">
             {discount}% off
           </span>
         )}
       </div>
 
       {/* DETAILS */}
-      <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2.5 sm:px-4 sm:pb-4 sm:pt-[15px]">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-[15px]">
         <Link
           to={`/product/${product.id}`}
-          className="font-display text-[15px] leading-tight text-ink transition-colors duration-300 group-hover:text-wine sm:text-[19px]"
+          className="font-display text-[16px] leading-tight text-ink transition-colors duration-300 group-hover:text-wine sm:text-[19px]"
         >
           {product.name}
         </Link>
-        <p className="mt-[3px] text-[10px] leading-snug text-muted sm:text-[11.5px]">{subtitleFor(product)}</p>
+        <p className="mt-[3px] text-[11px] leading-snug text-muted sm:text-[11.5px]">{subtitleFor(product)}</p>
 
         {swatches.length > 0 && (
           <div className="mt-2 flex items-center gap-1 sm:mt-3 sm:gap-1.5" title="Colours in this saree">
@@ -237,7 +238,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ type: 'spring', stiffness: 340, damping: 18, delay: 0.15 + i * 0.07 }}
-                className="h-[13px] w-[13px] rounded-full ring-1 ring-ink/10 transition-transform duration-300 hover:scale-125 sm:h-[17px] sm:w-[17px]"
+                className="h-[14px] w-[14px] rounded-full ring-1 ring-ink/10 transition-transform duration-300 hover:scale-125 sm:h-[17px] sm:w-[17px]"
                 style={{ background: c }}
               />
             ))}
@@ -246,7 +247,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
         )}
 
         {product.description && (
-          <p className="mt-2 line-clamp-2 text-[10px] leading-[1.6] text-muted sm:mt-2.5 sm:text-[11.5px] sm:leading-[1.65]">
+          <p className="mt-2 line-clamp-2 text-[11px] leading-[1.6] text-muted sm:mt-2.5 sm:text-[11.5px] sm:leading-[1.65]">
             {product.description}
           </p>
         )}
@@ -254,7 +255,7 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
         <div className="mt-auto pt-2.5 sm:pt-3.5">
           <div className="flex items-end justify-between gap-2">
             <div className="flex flex-wrap items-baseline gap-x-1.5">
-              <span className="font-display text-[17px] text-ink sm:text-[21px]">{product.priceOnRequest ? 'Price on request' : money(product.price)}</span>
+              <span className="font-display text-[18px] text-ink sm:text-[21px]">{product.priceOnRequest ? 'Price on request' : money(product.price)}</span>
               {!product.priceOnRequest && discount > 0 && <s className="text-[10px] text-muted sm:text-[11px]">{money(product.mrp)}</s>}
             </div>
             {/* The whole card already links through, so this is desktop-only. */}
@@ -268,12 +269,12 @@ export default function LuxuryProductCard({ product, badge, onQuickView }) {
           </div>
 
           {product.priceOnRequest ? (
-            <Link to={`/product/${product.id}`} className="relative mt-2.5 flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-[6px] bg-ivory py-2.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-500 hover:text-white sm:mt-3.5 sm:gap-2 sm:py-[11px] sm:text-[10.5px] sm:tracking-[0.18em]">
+            <Link to={`/product/${product.id}`} className="relative mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 overflow-hidden rounded-[6px] bg-ivory py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-500 hover:text-white sm:mt-3.5 sm:min-h-0 sm:gap-2 sm:py-[11px] sm:text-[10.5px] sm:tracking-[0.18em]">
               <span className="absolute inset-0 -translate-x-full bg-gold transition-transform duration-500 ease-out group-hover:translate-x-0" />
               <span className="relative z-[1] flex items-center gap-1.5 sm:gap-2"><MessageCircle size={12} /> Enquire for Price</span>
             </Link>
           ) : (
-            <button onClick={handleAdd} className="relative mt-2.5 flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-[6px] bg-ivory py-2.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:mt-3.5 sm:gap-2 sm:py-[11px] sm:text-[10.5px] sm:tracking-[0.18em]">
+            <button onClick={handleAdd} className="relative mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 overflow-hidden rounded-[6px] bg-ivory py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:mt-3.5 sm:min-h-0 sm:gap-2 sm:py-[11px] sm:text-[10.5px] sm:tracking-[0.18em]">
               <span className="absolute inset-0 -translate-x-full bg-gold transition-transform duration-500 ease-out group-hover:translate-x-0" />
               <span className="relative z-[1] flex items-center gap-1.5 sm:gap-2">{added ? <Check size={12} /> : <ShoppingBag size={12} />}{added ? 'Added' : 'Add to Bag'}</span>
             </button>
